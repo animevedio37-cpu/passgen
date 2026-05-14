@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<title>مولد كلمات مرور</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    padding: 20px;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+  h1 {
+    font-size: 20px;
+    margin-bottom: 20px;
+  }
+  #password {
+    width: 100%;
+    padding: 8px;
+    font-size: 18px;
+    margin-bottom: 10px;
+    box-sizing: border-box;
+    direction: ltr;
+    text-align: left;
+  }
+  .buttons {
+    margin-bottom: 20px;
+  }
+  .buttons button {
+    padding: 6px 12px;
+    margin-left: 8px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .options {
+    margin-bottom: 15px;
+  }
+  .options label {
+    display: block;
+    margin-bottom: 8px;
+  }
+  .length {
+    margin-bottom: 15px;
+  }
+  .length input {
+    width: 60px;
+    padding: 4px;
+  }
+</style>
+</head>
+<body>
+
+<h1>مولد كلمات المرور</h1>
+
+<input type="text" id="password" readonly>
+
+<div class="buttons">
+  <button id="copyBtn">نسخ</button>
+  <button id="generateBtn">توليد جديد</button>
+</div>
+
+<div class="options">
+  <label><input type="checkbox" id="lowercase" checked> أحرف صغيرة</label>
+  <label><input type="checkbox" id="uppercase" checked> أحرف كبيرة</label>
+  <label><input type="checkbox" id="numbers" checked> أرقام</label>
+  <label><input type="checkbox" id="symbols"> رموز</label>
+</div>
+
+<div class="length">
+  <label>الطول: <input type="number" id="length" value="16" min="8" max="32"></label>
+</div>
+
+<script>
+  const passwordField = document.getElementById('password');
+  const copyBtn = document.getElementById('copyBtn');
+  const generateBtn = document.getElementById('generateBtn');
+  const lengthInput = document.getElementById('length');
+  const lowercaseCheck = document.getElementById('lowercase');
+  const uppercaseCheck = document.getElementById('uppercase');
+  const numbersCheck = document.getElementById('numbers');
+  const symbolsCheck = document.getElementById('symbols');
+
+  function generatePassword() {
+    let length = parseInt(lengthInput.value);
+    if (isNaN(length) || length < 8) length = 8;
+    if (length > 32) length = 32;
+    lengthInput.value = length;
+
+    let chars = '';
+    if (lowercaseCheck.checked) chars += 'abcdefghijklmnopqrstuvwxyz';
+    if (uppercaseCheck.checked) chars += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    if (numbersCheck.checked) chars += '0123456789';
+    if (symbolsCheck.checked) chars += '!@#$%^&*()_+-=[]{}|;:,.<>?';
+
+    if (chars === '') {
+      passwordField.value = 'اختر نوع واحد على الأقل';
+      return;
+    }
+
+    let password = '';
+    for (let i = 0; i < length; i++) {
+      const randomIndex = Math.floor(Math.random() * chars.length);
+      password += chars[randomIndex];
+    }
+    
+    passwordField.value = password;
+  }
+
+  copyBtn.addEventListener('click', function() {
+    if (passwordField.value && passwordField.value !== 'اختر نوع واحد على الأقل') {
+      navigator.clipboard.writeText(passwordField.value).then(function() {
+        const oldText = copyBtn.textContent;
+        copyBtn.textContent = 'تم النسخ';
+        setTimeout(function() {
+          copyBtn.textContent = oldText;
+        }, 1000);
+      });
+    }
+  });
+
+  generateBtn.addEventListener('click', generatePassword);
+  lengthInput.addEventListener('change', generatePassword);
+  lowercaseCheck.addEventListener('change', generatePassword);
+  uppercaseCheck.addEventListener('change', generatePassword);
+  numbersCheck.addEventListener('change', generatePassword);
+  symbolsCheck.addEventListener('change', generatePassword);
+
+  generatePassword();
+</script>
+
+</body>
+</html>
